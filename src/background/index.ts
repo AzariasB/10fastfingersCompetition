@@ -51,6 +51,7 @@ import { Requester } from './Requester'
 class App {
   private readonly iconAnimator: IconAnimator
   private readonly storage: StorageService
+  private readonly storageReady: Promise<void>
 
   constructor() {
     this.storage = new StorageService()
@@ -60,11 +61,13 @@ class App {
     )
 
     this.iconAnimator = new IconAnimator()
-    this.storage.init().then(() => {
+    this.storageReady = this.storage.init()
+    this.storageReady.then(() => {
       this.updateBadge()
     })
-    chrome.storage.onChanged.addListener((/* items */) => {
-      this.storage.updateConfig(/* items */)
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'sync') return
+      this.storage.updateConfig(changes)
       this.updateBadge()
     })
     chrome.action.onClicked.addListener(() => this.goToCompetition())
@@ -134,6 +137,7 @@ class App {
    */
   private async goToCompetition(): Promise<void> {
     try {
+      await this.storageReady
       const competitions = await this.updateBadge()
       if (competitions.length === 0) {
         const createdOne = await this.tryCreateCompetition()
@@ -152,7 +156,7 @@ class App {
    */
   private async tryCreateCompetition(): Promise<boolean> {
     if (!this.storage.createIfPossible) return false
-    const langId = availableLang[this.storage.websiteLanguage].flagId
+    const langId = availableLang[this.storage.creationLanguage].flagId
     const formData = new URLSearchParams(`speedtest_id=${langId}&privacy=0`)
     try {
       const resp = await Requester.post(CREATE_COMPETITION_URL, formData)

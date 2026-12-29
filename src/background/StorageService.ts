@@ -33,12 +33,12 @@ import type { ValidLanguage } from '@/common'
  * Has a direct accessor for each config element
  */
 export class StorageService {
-  private config: Config = DEFAULT_CONFIG
+  private config: Config = { ...DEFAULT_CONFIG }
 
   public async init(): Promise<void> {
     const items = await this.getConfig()
-    if (!items || !items.version) await this.saveConfig(this.config)
-    else this.updateConfig(/* items */)
+    this.config = { ...DEFAULT_CONFIG, ...items }
+    if (!items?.version) await this.saveConfig(this.config)
   }
 
   /**
@@ -56,20 +56,12 @@ export class StorageService {
     return item
   }
 
-  /**
-   * Merges the current config object with
-   * the given items
-   */
-  public updateConfig(/* items: Record<string, unknown> */) {
-    Object.keys(this.config).map((/* k */) => {
-      /*      if (items[k] !== undefined) {
-        if (items[k].newValue === undefined) {
-          this.config[k] = items[k];
-        } else {
-          this.config[k] = items[k].newValue;
-        }
-      }*/
-    })
+  /** Apply sync changes, restoring defaults for removed keys. */
+  public updateConfig(changes: Record<string, chrome.storage.StorageChange>) {
+    for (const key of Object.keys(DEFAULT_CONFIG) as (keyof Config)[]) {
+      const change = changes[key]
+      if (change) Object.assign(this.config, { [key]: change.newValue ?? DEFAULT_CONFIG[key] })
+    }
   }
 
   /**
@@ -94,6 +86,11 @@ export class StorageService {
 
   public get websiteLanguage(): ValidLanguage {
     return this.config.websiteLanguage
+  }
+
+  public get creationLanguage(): ValidLanguage {
+    const language = this.config.creationLanguage
+    return language === 'website' ? this.websiteLanguage : language
   }
 
   public get createIfPossible(): boolean {
