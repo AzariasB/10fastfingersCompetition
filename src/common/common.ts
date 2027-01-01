@@ -45,6 +45,7 @@ export interface Config {
   checkTimeout: number
   langWatch: ValidLanguage[]
   websiteLanguage: ValidLanguage
+  creationLanguage: ValidLanguage | 'website'
   openOption: OpenOption
   notifyOnCreation: boolean
   animateIcon: boolean
@@ -73,6 +74,7 @@ export const DEFAULT_CONFIG: Config = {
   notifyOnCreation: false,
   animateIcon: true,
   websiteLanguage: 'english',
+  creationLanguage: 'website',
   createIfPossible: true,
 }
 

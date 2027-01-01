@@ -65,6 +65,12 @@
 	"try_create_compet": {
 		"message": "Creare una competizione se possibile"
 	},
+	"creation_language": {
+		"message": "Lingua delle nuove competizioni"
+	},
+	"use_website_language": {
+		"message": "Usa la lingua del sito"
+	},
 	"website_language": {
 		"message": "Lingua del sito Web per le pagine di test"
 	}

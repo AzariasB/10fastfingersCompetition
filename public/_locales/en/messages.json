@@ -65,6 +65,12 @@
 	"try_create_compet": {
 		"message": "Create competition if none available"
 	},
+	"creation_language": {
+		"message": "Language for new competitions"
+	},
+	"use_website_language": {
+		"message": "Use website language"
+	},
 	"website_language": {
 		"message": "Language of the website for the test pages"
 	}

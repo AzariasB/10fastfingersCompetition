@@ -72,6 +72,20 @@
       <ToggleSwitch v-model="config.createIfPossible" id="create_if_possible" />
       <label class="p-2" for="create_if_possible">{{ tr('try_create_compet') }}</label>
     </div>
+    <div v-if="config.createIfPossible" class="p-2">
+      <FloatLabel variant="in">
+        <Select
+          v-model="config.creationLanguage"
+          :options="creationLanguages"
+          option-label="label"
+          option-value="value"
+          input-id="creation_language"
+          fluid
+          filter
+        />
+        <label for="creation_language">{{ tr('creation_language') }}</label>
+      </FloatLabel>
+    </div>
     <div class="p-2 flex">
       <ToggleSwitch v-model="config.notifyOnCreation" id="notification_enabled" />
       <label class="p-2" for="notification_enabled">{{ tr('notification_option') }}</label>
@@ -118,6 +132,11 @@ const version = chrome.runtime.getManifest().version
 const competitionLanguages = Object.entries(availableLang).map(([k, v]) => {
   return { value: k, label: v.value, flag: v.flagId }
 })
+
+const creationLanguages = [
+  { value: 'website', label: tr('use_website_language') },
+  ...competitionLanguages,
+]
 
 async function save() {
   try {
